@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version_code": 37,
-  "version_name": "0.2.11-dev",
+  "version_code": 38,
+  "version_name": "0.2.12-dev",
   "package_name": "org.duoge.parkour.standalone",
   "min_android_sdk": 29,
   "apk_url": "https://duoge-apk.app.workbuddy.host/duoge-parkour-latest.apk?sharecode=LECH35EKLF",
-  "sha256": "628415e02644737c20454a8bb9af6cb0310ecb452450368e4dabf91987f75e7c",
+  "sha256": "2dff34f2668db9e56c3cb8303968b5cc5881722442b0892526671ccd181799bc",
   "size_bytes": 77819802,
-  "notes": "▍本次更新（v3.3）\n· 注册不再需要邮箱验证码：用户名 + 密码即可，注册时自动生成一次性找回码\n· 忘记密码改用找回码重置，重置成功后旧码立即作废并换发新码\n· 邮箱彻底降级为可选资料，不再作为登录/找回凭据\n· 修复找回码哈希不一致导致\"抄下的码无法重置\"的问题\n\n▍其它\n存档、金币、角色星级均与上一版兼容，直接覆盖安装即可。"
+  "notes": "▍本次更新\n· 修复成绩传不上排行榜的问题：之前服务端校验赛道与实际不一致，现在每局都能正常上榜\n· 修复刚登录就点「开始」第一局成绩丢失的问题\n· 云存档同步更聪明：本机进度更新时不再被旧云档覆盖，换机登录照常恢复\n· 「忘记密码」重置时自动清空旧密码，避免误把旧密码当新密码\n\n▍其它\n存档、金币、角色星级均与上一版兼容，直接覆盖安装即可。"
 }
