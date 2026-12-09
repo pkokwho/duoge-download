@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0B1633">
+  <title>舵哥快跑 · 网页直玩版</title>
+  <style>
+    :root {
+      --bg-deep: #081229;
+      --bg-mid: #142B5E;
+      --ink: #0B1224;
+      --yellow: #FFE44D;
+      --orange: #FF6B2B;
+      --cyan: #38E8FF;
+      --green: #4CE87A;
+      --text: #F4F8FF;
+      --muted: #B6CEEC;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(56, 232, 255, 0.18), transparent 40%),
+        radial-gradient(circle at 82% 84%, rgba(255, 107, 43, 0.22), transparent 44%),
+        linear-gradient(155deg, #09132B 0%, #132859 52%, #0A1530 100%);
+      color: var(--text);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 12px 10px;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: #1B3368;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    .pill-link:hover {
+      background: #244385;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+    .pill-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .badge-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(11, 18, 36, 0.72);
+      border: 2px solid rgba(56, 232, 255, 0.36);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    #stage {
+      position: relative;
+      width: min(calc((100dvh - 58px) * 9 / 16), 92vw, 520px);
+      height: min(calc(100dvh - 58px), calc(92vw * 16 / 9), 924px);
+      border-radius: 26px;
+      overflow: hidden;
+      background: #0B1633;
+      border: 4px solid var(--ink);
+      box-shadow:
+        0 18px 50px rgba(3, 8, 22, 0.72),
+        0 0 0 2px rgba(255, 228, 77, 0.24);
+    }
+
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      outline: none;
+    }
+
+    .desktop-hints {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+      opacity: 0.92;
+    }
+    .desktop-hints kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 0 2px;
+      border-radius: 6px;
+      background: #1B3161;
+      border: 1.5px solid #0B1224;
+      color: var(--yellow);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    #status {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(56, 232, 255, 0.22), transparent 55%),
+        linear-gradient(180deg, #163676 0%, #0E224F 58%, #091532 100%);
+    }
+
+    .loader-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 24px 20px 20px;
+      border-radius: 24px;
+      background: rgba(16, 33, 68, 0.94);
+      border: 4px solid var(--ink);
+      box-shadow: 0 10px 0 var(--ink);
+    }
+
+    .loader-kicker {
+      display: inline-block;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    .loader-title {
+      margin: 0 0 6px;
+      font-size: 32px;
+      line-height: 1.12;
+      font-weight: 900;
+      color: var(--yellow);
+      text-shadow: 0 3px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink), 0 -2px 0 var(--ink);
+      letter-spacing: 1px;
+    }
+
+    .loader-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 22px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #0A1429;
+      border: 3px solid var(--ink);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 6%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3BE374 0%, #FFE44D 100%);
+      transition: width 0.16s ease-out;
+    }
+
+    .progress-meta {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      min-height: 20px;
+    }
+
+    .loader-tip {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1.5px dashed rgba(182, 206, 236, 0.24);
+      font-size: 12px;
+      color: #9CC0E8;
+      line-height: 1.55;
+    }
+
+    .loader-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 14px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: #203A70;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    #status-notice {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #3A1928;
+      border: 3px solid #FF6B6B;
+      color: #FFE4E6;
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .notice-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .notice-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .notice-btn.secondary {
+      background: #25437D;
+    }
+
+    /* 手机 / 竖屏平板：铺满整屏，不遮游戏 HUD */
+    @media (max-width: 679px), (max-aspect-ratio: 3/4) {
+      #shell {
+        padding: 0;
+        gap: 0;
+      }
+      .top-bar, .desktop-hints {
+        display: none;
+      }
+      #stage {
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+  <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+  <div class="top-bar">
+    <a class="pill-link" href="../">← 返回官网</a>
+    <span class="badge-tag">网页直玩版 · 与安卓云档互通</span>
+  </div>
+
+  <div id="shell">
+    <div id="stage">
+      <canvas id="canvas" tabindex="0">你的浏览器不支持 Canvas，请更换 Chrome、Edge 或 Safari。</canvas>
+      <noscript>
+        <div style="padding:24px;text-align:center;color:#FFE44D;font-weight:800;">
+          请开启浏览器 JavaScript 后再游玩《舵哥快跑》。
+        </div>
+      </noscript>
+      <div id="status">
+        <div class="loader-card">
+          <div class="loader-kicker">WEBGL2 网页直玩</div>
+          <h1 class="loader-title">舵哥快跑</h1>
+          <p class="loader-sub">苹果手机 / iPad / 电脑浏览器免安装即玩<br>登录账号即可同步安卓云存档与周榜</p>
+
+          <div id="progress-wrap">
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="progress-meta" class="progress-meta">正在连接游戏引擎…</div>
+          </div>
+
+          <div id="status-notice"></div>
+
+          <div id="loader-tip" class="loader-tip">首次打开需要下载游戏资源包，后续浏览器自动缓存秒开。</div>
+          <a class="loader-back" href="../">← 返回官网下载页</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="desktop-hints">
+      <span><kbd>A</kbd><kbd>D</kbd> 或 <kbd>←</kbd><kbd>→</kbd> 换道</span>
+      <span><kbd>W</kbd><kbd>↑</kbd><kbd>Space</kbd> 跳跃</span>
+      <span><kbd>S</kbd><kbd>↓</kbd> 滑铲</span>
+      <span><kbd>K</kbd> 技能</span>
+      <span>也支持鼠标 / 触屏滑动</span>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+  <script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":27862212,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+GODOT_CONFIG.canvasResizePolicy = 0;
+const GODOT_THREADS_ENABLED = false;
+
+(function () {
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('canvas');
+  const statusOverlay = document.getElementById('status');
+  const progressWrap = document.getElementById('progress-wrap');
+  const progressFill = document.getElementById('progress-fill');
+  const progressMeta = document.getElementById('progress-meta');
+  const statusNotice = document.getElementById('status-notice');
+  const loaderTip = document.getElementById('loader-tip');
+
+  const tips = [
+    '首次打开需要下载游戏资源包，后续浏览器自动缓存秒开。',
+    '登录账号后，金币、角色星级、7 天签到与全校周榜和安卓完全互通！',
+    '苹果手机 / iPad 游玩时，点一下屏幕即可开启游戏音效与语音。',
+    '小技巧：连续吃到 25 个金币会触发特色语音，霞姐开技能还能双倍金币！'
+  ];
+  let tipIndex = 0;
+  const tipTimer = window.setInterval(function () {
+    if (!statusOverlay || !statusOverlay.isConnected) {
+      window.clearInterval(tipTimer);
+      return;
+    }
+    tipIndex = (tipIndex + 1) % tips.length;
+    loaderTip.textContent = tips[tipIndex];
+  }, 3600);
+
+  function syncCanvasSize() {
+    const rect = canvas.getBoundingClientRect();
+    const rawDpr = window.devicePixelRatio || 1;
+    const maxDprFor720 = rect.width > 0 ? Math.max(1.0, 720 / rect.width) : 2.0;
+    const dpr = Math.min(rawDpr, 2.0, maxDprFor720);
+    const w = Math.max(2, Math.round(rect.width * dpr));
+    const h = Math.max(2, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+
+  syncCanvasSize();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncCanvasSize).observe(stage);
+  }
+  window.addEventListener('resize', syncCanvasSize);
+  window.addEventListener('orientationchange', function () {
+    window.setTimeout(syncCanvasSize, 120);
+  });
+
+  // 防止方向键/空格触发外层页面滚动
+  window.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
+
+  // iOS Safari 首次触控/点击解锁 WebAudio
+  function unlockWebAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = new AC();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(function () {});
+        }
+        window.setTimeout(function () {
+          if (ctx.state === 'running') {
+            ctx.close().catch(function () {});
+          }
+        }, 400);
+      }
+    } catch (_err) {}
+    window.removeEventListener('pointerdown', unlockWebAudio, true);
+    window.removeEventListener('touchstart', unlockWebAudio, true);
+    window.removeEventListener('keydown', unlockWebAudio, true);
+  }
+  window.addEventListener('pointerdown', unlockWebAudio, true);
+  window.addEventListener('touchstart', unlockWebAudio, true);
+  window.addEventListener('keydown', unlockWebAudio, true);
+
+  function formatMb(bytes) {
+    return (bytes / (1024 * 1024)).toFixed(1);
+  }
+
+  function displayFailureNotice(err) {
+    console.error(err);
+    window.clearInterval(tipTimer);
+    progressWrap.style.display = 'none';
+    const msg = (err instanceof Error) ? err.message : (typeof err === 'string' ? err : '未知错误');
+    statusNotice.innerHTML = '';
+    const title = document.createElement('div');
+    title.style.fontWeight = '900';
+    title.style.marginBottom = '6px';
+    title.textContent = '网页版启动遇到问题';
+    const detail = document.createElement('div');
+    detail.textContent = msg + '\n建议使用最新版 Safari、Chrome 或 Edge 重试；安卓手机可直接下载安装版获得更流畅体验。';
+    detail.style.whiteSpace = 'pre-line';
+    const actions = document.createElement('div');
+    actions.className = 'notice-actions';
+    const reloadBtn = document.createElement('button');
+    reloadBtn.className = 'notice-btn';
+    reloadBtn.textContent = '刷新重试';
+    reloadBtn.onclick = function () { window.location.reload(); };
+    const homeLink = document.createElement('a');
+    homeLink.className = 'notice-btn secondary';
+    homeLink.href = '../';
+    homeLink.textContent = '返回官网';
+    actions.appendChild(reloadBtn);
+    actions.appendChild(homeLink);
+    statusNotice.appendChild(title);
+    statusNotice.appendChild(detail);
+    statusNotice.appendChild(actions);
+    statusNotice.style.display = 'block';
+  }
+
+  const engine = new Engine(GODOT_CONFIG);
+  const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+  if (missing.length !== 0) {
+    displayFailureNotice('当前浏览器缺少网页版运行能力：' + missing.join(', '));
+    return;
+  }
+
+  engine.startGame({
+    canvas: canvas,
+    onProgress: function (current, total) {
+      if (current > 0 && total > 0) {
+        const pct = Math.min(100, Math.max(4, Math.round((current / total) * 100)));
+        progressFill.style.width = pct + '%';
+        progressMeta.textContent = '正在加载资源 ' + formatMb(current) + ' / ' + formatMb(total) + ' MB（' + pct + '%）';
+      } else if (current > 0) {
+        progressFill.style.width = '68%';
+        progressMeta.textContent = '正在加载资源 ' + formatMb(current) + ' MB…';
+      } else {
+        progressFill.style.width = '18%';
+        progressMeta.textContent = '正在初始化 3D 校园引擎…';
+      }
+    }
+  }).then(function () {
+    window.clearInterval(tipTimer);
+    syncCanvasSize();
+    statusOverlay.remove();
+    canvas.focus();
+  }, displayFailureNotice);
+}());
+  </script>
+</body>
+</html>
+
