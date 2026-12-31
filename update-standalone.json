@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version_code": 49,
-  "version_name": "0.2.18-dev",
+  "version_code": 50,
+  "version_name": "0.2.19-dev",
   "package_name": "org.duoge.parkour.standalone",
   "min_android_sdk": 29,
-  "apk_url": "https://duoge-apk.app.workbuddy.host/duoge-parkour-latest.apk?sharecode=LECH35EKLF",
-  "sha256": "9867982b01324307cc790c85a50f5d3947f8a5ad0e60fa0fa06a92260fef6273",
-  "size_bytes": 59773999,
-  "notes": "▍本次更新\n· 性能优化：优化周总大招变身与特效表现，减少首次释放技能卡顿，整体运行更流畅。\n· 体验修复：修复重开局偶发特效残留，提升弱网与多端云存档同步稳定性。\n\n▍下期预告\n· 下一次更新将推出全新角色，敬请期待！"
+  "apk_url": "https://duoge-apk.app.workbuddy.host/duoge-parkour-0.2.19-dev-arm64-standalone.apk?sharecode=LECH35EKLF",
+  "sha256": "8299f4a77798018263762f229db1d24ada6131c99b2695e78858159b55acabbc",
+  "size_bytes": 59728717,
+  "notes": "▍这次更新\n· 周总变身前会提前准备车身和零件，冲刺时复用烟雾和尾灯，减少释放技能时的卡顿。\n· 优化赛道和金币显示，修正角色与招募页面的技能冷却说明。\n· 切换账号后，旧账号迟到的签到、邮件等结果不会再覆盖新账号的状态。\n\n▍谢谢你还在跑\n这段时间让大家久等了。我们正在打磨新玩法，希望下次你点开游戏时，能遇到真正让你眼前一亮的惊喜。"
 }
